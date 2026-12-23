@@ -2,18 +2,31 @@
 # Developer ID signed, notarized and stapled build/Beam.app and build/Beam.dmg.
 #   NOTARY_PROFILE  notarytool keychain profile (default: beam-notary), created once with
 #                   xcrun notarytool store-credentials beam-notary
-#   SIGN_ID         signing identity (default: the Developer ID Application cert)
+#   SIGN_ID         signing identity, name or SHA-1 (default: the Developer ID Application cert that expires last)
 #   SKIP_NOTARIZE=1 sign only (checks the signing steps without Apple's service)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SIGN_ID="${SIGN_ID:-Developer ID Application: Uval Blumenfeld (P9GCM9K6AH)}"
+CERT_NAME="Developer ID Application: Uval Blumenfeld (P9GCM9K6AH)"
+# A renewed cert has the same name as the old one, and codesign rejects an ambiguous name,
+# so sign by SHA-1: of the valid identities with this name, the one that expires last.
+newest_identity() {
+  local hash end
+  security find-identity -v -p codesigning | grep -F "\"$CERT_NAME\"" | awk '{print $2}' | while read -r hash; do
+    end=$(security find-certificate -a -c "$CERT_NAME" -Z -p \
+      | awk -v h="$hash" '/^SHA-1 hash:/ {on = ($3 == h)} on && /BEGIN CERT/,/END CERT/' \
+      | openssl x509 -noout -enddate | cut -d= -f2)
+    echo "$(date -j -u -f '%b %e %T %Y %Z' "$end" +%s) $hash"
+  done | sort -n | tail -1 | cut -d' ' -f2
+}
+SIGN_ID="${SIGN_ID:-$(newest_identity || true)}"
 PROFILE="${NOTARY_PROFILE:-beam-notary}"
 APP=build/Beam.app
 DMG=build/Beam.dmg
 ENT=Resources/Beam.entitlements
 SIGN=(codesign --force --timestamp --options runtime --sign "$SIGN_ID")
 
+[ -n "$SIGN_ID" ] || { echo "No valid identity in keychain: $CERT_NAME" >&2; exit 1; }
 security find-identity -v -p codesigning | grep -qF "$SIGN_ID" || { echo "Signing identity not in keychain: $SIGN_ID" >&2; exit 1; }
 if [ -z "${SKIP_NOTARIZE:-}" ]; then
   xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 || {
