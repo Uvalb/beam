@@ -42,5 +42,5 @@ Sparkle cannot downgrade. If a release is bad: remove its `<item>` from `beam-pr
 ## Pre-release checklist
 - Clean-install behavior: remove Beam's grants (`tccutil reset All com.beam.launcher`), launch, check the Accessibility prompt and that nothing prompts for other apps' data before it should (0022).
 - Upgrade from the previous official release by Sparkle (releasing.md step 6), then confirm `CFBundleVersion`.
-- Providers: apps/windows (including other Spaces), Chrome tabs and tab groups, Claude sessions, Slack `@`/`#`, System Settings panes.
+- Providers: apps/windows (including other Spaces), Chrome tabs and tab groups, Claude sessions and projects, Slack `@`/`#`, System Settings panes.
 - `codesign -dv` shows team `P9GCM9K6AH`; Gatekeeper does not warn on a mounted dmg copy.

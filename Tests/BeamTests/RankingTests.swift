@@ -46,9 +46,9 @@ struct RankingTests {
         #expect(titles(items, "beam") == ["tab:Beam — type to jump to any app", "tabGroup:Beam"])
     }
 
-    @Test func defaultOrderGroupsClosedThenAppsThenSessions() {
-        let items = [item(.claudeSession, "Fin"), item(.app, "Fin"), item(.closedGroup, "Fin"), item(.tabGroup, "Fin"), item(.tab, "Fin"), item(.window, "Fin")]
-        #expect(titles(items, "fin") == ["window:Fin", "tab:Fin", "tabGroup:Fin", "closedGroup:Fin", "app:Fin", "claudeSession:Fin"])
+    @Test func defaultOrderGroupsClosedThenAppsThenProjectsThenSessions() {
+        let items = [item(.claudeSession, "Fin"), item(.claudeProject, "Fin"), item(.app, "Fin"), item(.closedGroup, "Fin"), item(.tabGroup, "Fin"), item(.tab, "Fin"), item(.window, "Fin")]
+        #expect(titles(items, "fin") == ["window:Fin", "tab:Fin", "tabGroup:Fin", "closedGroup:Fin", "app:Fin", "claudeProject:Fin", "claudeSession:Fin"])
     }
 
     @Test func customOrderApplies() {
@@ -65,7 +65,7 @@ struct RankingTests {
 
     @Test func kindOrderNormalize() {
         #expect(KindOrder.normalize([]) == ItemKind.defaultOrder)
-        #expect(KindOrder.normalize([0, 0, 99]) == [.app, .window, .tab, .tabGroup, .closedGroup, .settingsPane, .claudeSession, .slack])
+        #expect(KindOrder.normalize([0, 0, 99]) == [.app, .window, .tab, .tabGroup, .closedGroup, .settingsPane, .claudeProject, .claudeSession, .slack])
     }
 
     @Test func maxResultsClamp() {

@@ -6,13 +6,25 @@ import AppKit
 /// the user opens themselves, holding only versions, the provider and a failure kind.
 enum ProviderHealth {
     enum Provider: String, CaseIterable {
-        case claudeSessions = "claude-sessions", slack
+        case claudeSessions = "claude-sessions", claudeProjects = "claude-projects", slack
 
         var appName: String { self == .slack ? "Slack" : "Claude" }
-        var resultsName: String { self == .slack ? "Slack results" : "Claude Code sessions" }
+        var resultsName: String {
+            switch self {
+            case .claudeSessions: return "Claude Code sessions"
+            case .claudeProjects: return "Claude Code projects"
+            case .slack: return "Slack results"
+            }
+        }
         var bundleID: String { self == .slack ? SlackProvider.bundleID : ClaudeSessionProvider.bundleID }
-        var keys: [String] { self == .slack ? ["slack"] : ["claude", "claude code sessions"] }
-        var itemKind: ItemKind { self == .slack ? .slack : .claudeSession }
+        var keys: [String] { self == .slack ? ["slack"] : ["claude", resultsName] }
+        var itemKind: ItemKind {
+            switch self {
+            case .claudeSessions: return .claudeSession
+            case .claudeProjects: return .claudeProject
+            case .slack: return .slack
+            }
+        }
     }
 
     /// A closed list, so a report can never carry free text from the other app's data.
@@ -88,7 +100,7 @@ enum ProviderHealth {
         lock.lock(); defer { lock.unlock() }
         var obs = obs, previous = state(p)
         // For trying the flow by hand: `defaults write com.beam.launcher BeamSimulateBrokenProvider slack`
-        // (or claude-sessions) makes that provider read as broken, already a day old.
+        // (or claude-sessions, claude-projects) makes that provider read as broken, already a day old.
         if d.string(forKey: "BeamSimulateBrokenProvider") == p.rawValue {
             obs = Observation(outcome: .broken(p == .slack ? .v8 : .decodeFailed), filesSeen: obs.filesSeen, parsed: 0)
             if previous?.sourceVersion != version {

@@ -2,6 +2,7 @@
 
 Newest first. One line per merged change.
 
+- 2026-12-30: Claude Code projects you opened recently in Claude desktop are results ("Claude Project" badge) and open through `claude://code/project/<id>`. Names come from Claude's visited-pages list, read by a small LevelDB reader, and Beam keeps them for 90 days (decision 0026).
 - 2026-12-23: `make release` signs with the Developer ID certificate that expires last, by SHA-1. The renewed certificate (G2 authority, valid to 2028-01-22) has the same name as the old one (expires 2027-02-01), and signing by name failed as ambiguous.
 - 2026-11-23: The "on top" check ignores Chrome-owned windows missing from Chrome's AX window list (address-bar popups, bubbles, infobars): a 1512x115 one still caused 4 needless raises. If the AX lookup fails, times out or is empty, the window counts as before.
 - 2026-11-23: The "is the tab's window on top" check only counts windows that overlap it and are at least 100 pt tall: a thin Chrome strip on another display counted as covering it, so every jump re-raised four times and the AppleScript raise made WhatsApp flash and drop behind. The AppleScript raise now runs only when another Chrome window is in the way.

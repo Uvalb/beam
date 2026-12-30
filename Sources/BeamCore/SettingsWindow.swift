@@ -352,6 +352,7 @@ extension ItemKind {
         case .tabGroup: return "folder"
         case .closedGroup: return "archivebox"
         case .claudeSession: return "sparkles"
+        case .claudeProject: return "square.stack.3d.up"
         case .slack: return "number"
         case .action: return "bolt"
         case .settingsPane: return "gearshape"

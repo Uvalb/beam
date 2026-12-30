@@ -7,10 +7,11 @@ enum ItemKind: Int, CaseIterable {
     /// A command-key action on the typed text (0020); never ranked, never in Settings.
     case action = 7
     case settingsPane = 8
+    case claudeProject = 9
 
     /// Result order among strong matches unless the user changed it in Settings (see 0016).
-    /// Stored Claude sessions and Slack conversations aren't open, so they rank after apps.
-    static let defaultOrder: [ItemKind] = [.window, .tab, .tabGroup, .closedGroup, .app, .settingsPane, .claudeSession, .slack]
+    /// Stored Claude projects, sessions and Slack conversations aren't open, so they rank after apps.
+    static let defaultOrder: [ItemKind] = [.window, .tab, .tabGroup, .closedGroup, .app, .settingsPane, .claudeProject, .claudeSession, .slack]
 
     var badge: String {
         switch self {
@@ -19,6 +20,7 @@ enum ItemKind: Int, CaseIterable {
         case .tab: return "Chrome Tab"
         case .tabGroup: return "Tab Group"
         case .claudeSession: return "Claude Session"
+        case .claudeProject: return "Claude Project"
         case .slack: return "Slack"
         case .closedGroup: return "Closed Group"
         case .action: return "Action"
@@ -34,6 +36,7 @@ enum ItemKind: Int, CaseIterable {
         case .tabGroup: return "Chrome tab groups"
         case .closedGroup: return "Closed saved tab groups"
         case .claudeSession: return "Claude sessions"
+        case .claudeProject: return "Claude projects"
         case .slack: return "Slack channels and DMs"
         case .action: return "Actions"
         case .settingsPane: return "System Settings panes"
@@ -138,6 +141,7 @@ final class SearchIndex {
     private(set) var tabs: [SearchItem] = []
     private(set) var tabGroups: [SearchItem] = []
     private(set) var sessions: [SearchItem] = []
+    private(set) var projects: [SearchItem] = []
     private(set) var slack: [SearchItem] = []
     private(set) var panes: [SearchItem] = []
     private let queue = DispatchQueue(label: "beam.index", qos: .userInitiated, attributes: .concurrent)
@@ -164,6 +168,7 @@ final class SearchIndex {
         let groups = on(.tabGroup), closed = on(.closedGroup)
         refresh("groups", groups || closed ? { ChromeGroupProvider.load(groups: groups, closed: closed) } : { [] }) { self.tabGroups = $0 }
         refresh("sessions", on(.claudeSession) ? ClaudeSessionProvider.load : { [] }) { self.sessions = $0 }
+        refresh("projects", on(.claudeProject) ? ClaudeProjectProvider.load : { [] }) { self.projects = $0 }
         refreshSlack()
     }
 
@@ -217,7 +222,7 @@ final class SearchIndex {
 
     func search(_ query: String, limit: Int = 9) -> [SearchItem] {
         let off = KindOrder.disabled
-        let all = apps + panes + windows + tabs + tabGroups + sessions + slack
+        let all = apps + panes + windows + tabs + tabGroups + projects + sessions + slack
         return Self.search(off.isEmpty ? all : all.filter { !off.contains($0.kind) }, query: query, limit: limit, order: KindOrder.current)
     }
 

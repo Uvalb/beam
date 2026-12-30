@@ -36,6 +36,7 @@ Spotlight is a floodlight: files, web results, calculations, everything at once.
 - Windows: matches window title and app name (via the Accessibility API).
 - Chrome tabs and tab groups: matches tab title (via AppleScript).
 - Claude sessions: matches session title and project folder (read from Claude desktop's session files).
+- Claude projects: the Claude Code projects you've opened recently in Claude desktop, by name (read from its recently visited pages).
 - Slack: channels you're in, people and group DMs with their photos (read from Slack desktop's local caches; messages are never used or shown).
 - Slack results show only behind Slack's own prefixes: `@` for people and group DMs, `#` for channels; `@` or `#` alone lists the ones you used most recently.
 - Ranking: exact → prefix → word-prefix → substring (or all words in any order: `mobile core` finds "core-mobile-team-devs") → fuzzy.
